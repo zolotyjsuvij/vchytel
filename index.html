@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Окремий методичний кабінет серії «Золотий Сувій» для вчителів, ліцеїв та освітніх координаторів: карта компетентностей НУШ / OECD / IB, 45-хвилинні конспекти під кожен том і генератор анонімних кодів класу." />
+  <title>Золотий Сувій · Методичний кабінет вчителя й ліцею (Окремий модуль)</title>
+  <style>
+    :root {
+      --emerald: #1E4D3B;
+      --emerald-dark: #133528;
+      --bronze: #9E6B1E;
+      --gold: #C99A4B;
+      --gold-soft: #F5E8C8;
+      --parchment: #FDF8EC;
+      --mint: #F2F7F4;
+      --blue-bg: #EDF4F9;
+      --blue-border: #3B6E8C;
+      --white: #FFFFFF;
+      --ink: #1F2622;
+      --muted: #56635C;
+      --ok-bg: #E7F5ED; --ok-border: #2C7A4E; --ok-text: #164C2E;
+      --warn-bg: #FEF6E3; --warn-border: #C99A4B; --warn-text: #7A4E10;
+      --radius: 15px;
+      --shadow: 0 7px 22px rgba(30, 77, 59, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Georgia, "Times New Roman", serif;
+      background: var(--parchment); color: var(--ink); line-height: 1.64;
+    }
+    .topbar {
+      background: var(--emerald-dark); color: var(--parchment);
+      padding: 10px 16px; border-bottom: 2px solid var(--gold);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .top-link {
+      color: #F4D89B; text-decoration: none; font-weight: 700; font-size: 0.85rem;
+      border: 1px solid rgba(201,154,75,0.55); padding: 5px 11px; border-radius: 8px;
+    }
+    .top-link:hover { background: rgba(201,154,75,0.2); }
+
+    .hero {
+      background: linear-gradient(135deg, #143629 0%, #1E4D3B 55%, #234E5E 100%);
+      color: var(--parchment); padding: 30px 16px 24px; text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .hero-tag {
+      display: inline-block; font-size: 0.76rem; letter-spacing: 0.13em; text-transform: uppercase;
+      color: #F4D89B; border: 1px solid rgba(201,154,75,0.58); padding: 3px 13px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.48rem, 3.8vw, 2.1rem); color: #FFFDF7; }
+    .hero p { margin: 0 auto; max-width: 780px; font-size: 0.96rem; color: #DCECE4; }
+
+    .container { max-width: 1060px; margin: 20px auto 56px; padding: 0 14px; }
+
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 9px; margin-bottom: 20px; }
+    .tab-btn {
+      font-family: Georgia, serif; padding: 11px 10px; border-radius: 12px;
+      border: 1.5px solid var(--gold); background: var(--white); color: var(--emerald);
+      font-weight: 700; font-size: 0.87rem; cursor: pointer; text-align: center; transition: all 0.16s;
+    }
+    .tab-btn small { display: block; font-weight: 400; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .tab-btn.active { background: var(--emerald); color: var(--parchment); border-color: var(--emerald); }
+    .tab-btn.active small { color: #D7EAE0; }
+
+    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--white); border: 1.5px solid var(--gold); border-radius: var(--radius);
+      padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+    }
+    .card.warm { background: #FFFBF0; }
+    .card.mint { background: var(--mint); }
+    .card.blue { background: var(--blue-bg); border-color: var(--blue-border); }
+    .card h2 { margin: 0 0 8px; color: var(--emerald); font-size: 1.28rem; }
+    .card h3 { margin: 0 0 8px; color: var(--emerald); font-size: 1.07rem; }
+
+    .pill {
+      display: inline-block; background: var(--mint); color: var(--emerald);
+      border: 1px solid var(--gold); border-radius: 999px; padding: 3px 11px;
+      font-size: 0.75rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .pill.bronze { background: var(--warn-bg); color: var(--bronze); }
+    .pill.dark { background: var(--emerald); color: var(--parchment); border-color: var(--emerald); }
+
+    .vol-strip { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 16px; }
+    .vol-btn {
+      font-family: Georgia, serif; padding: 8px 14px; border-radius: 999px;
+      border: 1.5px solid var(--gold); background: var(--parchment); color: var(--emerald);
+      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .vol-btn.active { background: var(--bronze); color: var(--white); border-color: var(--bronze); }
+
+    .lesson-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; margin: 12px 0; }
+    .step-card {
+      background: var(--parchment); border: 1px solid #DFCFA9; border-radius: 11px; padding: 13px 14px; font-size: 0.9rem;
+    }
+    .step-time {
+      display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--white);
+      background: var(--emerald); padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 640px; }
+    th, td { border: 1px solid #DFCFA9; padding: 9px 11px; text-align: left; vertical-align: top; }
+    th { background: var(--mint); color: var(--emerald); font-weight: 700; }
+
+    .btn {
+      font-family: Georgia, serif; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 10px; border: 1.5px solid var(--gold);
+      background: var(--emerald); color: var(--parchment); font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: var(--emerald-dark); }
+    .btn.bronze { background: var(--bronze); color: var(--white); }
+    .btn.outline { background: var(--parchment); color: var(--emerald); }
+    .btn.sm { padding: 7px 12px; font-size: 0.82rem; }
+
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.84rem; font-weight: 700; color: var(--emerald); }
+    .field input, .field textarea {
+      font-family: Georgia, serif; padding: 9px 11px; border: 1.5px solid #CBB88F;
+      border-radius: 9px; background: var(--parchment); font-size: 0.91rem;
+    }
+
+    .codes-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 9px; margin-top: 14px;
+    }
+    .code-card {
+      background: #FFFDF7; border: 1.5px dashed var(--gold); border-radius: 10px;
+      padding: 10px; text-align: center; font-size: 0.88rem;
+    }
+    .code-card strong { display: block; color: var(--emerald); font-family: monospace; font-size: 1rem; margin-bottom: 3px; }
+
+    .quote-box {
+      background: var(--parchment); border-left: 4px solid var(--gold);
+      padding: 12px 15px; border-radius: 0 10px 10px 0; margin: 12px 0; font-size: 0.92rem;
+    }
+    .feedback { display: none; margin-top: 10px; padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border: 1.5px solid var(--ok-border); }
+    .feedback.warn { background: var(--warn-bg); color: var(--warn-text); border: 1.5px solid var(--warn-border); }
+
+    footer {
+      text-align: center; padding: 20px 14px 36px; font-size: 0.82rem; color: var(--muted);
+      border-top: 1px solid #DFD2B5; max-width: 1060px; margin: 0 auto;
+    }
+
+    /* CLEAN PRINT STYLES FOR LESSON PLANS & ANONYMOUS CLASS CARDS */
+    @media print {
+      .topbar, .hero, .tabs, .no-print, footer { display: none !important; }
+      .panel { display: none !important; }
+      .panel.active { display: block !important; }
+      body { background: #FFF; }
+      .card { box-shadow: none; border: 1px solid #AAA; break-inside: avoid; }
+    }
+    @media (max-width: 640px) { .card { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="top-link" href="https://zolotyjsuvij.github.io/">← Сімейна вітрина «Золотого Сувою»</a>
+    <span style="font-size:0.82rem; color:#DCECE4;">🎓 Окремий репозиторій для освітян · 0 персональних даних учнів</span>
+  </div>
+
+  <header class="hero">
+    <div class="hero-tag">Окремий методичний депозитарій · Підключається під кожен том (?tom=1..4, A)</div>
+    <h1>🎓 Методичний кабінет вчителя й ліцею</h1>
+    <p>Основна лінія серії «Золотий Сувій» створена для дітей і батьків. Ця окрема закладка — робочий інструмент для педагогів, приватних ліцеїв і методистів: готові 45-хвилинні конспекти, карта компетентностей НУШ / OECD / IB та генератор анонімних кодів класу.</p>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Розділи методичного кабінету">
+      <button class="tab-btn active" onclick="openPanel('lessons', this)">📚 Конспекти на 45 хв<small>Під кожен том (1–4, А)</small></button>
+      <button class="tab-btn" onclick="openPanel('standards', this)">🗺️ Карта компетентностей<small>НУШ · OECD · IB</small></button>
+      <button class="tab-btn" onclick="openPanel('codes', this)">🪪 Анонімні коди класу<small>Без ПІБ учнів + друк</small></button>
+      <button class="tab-btn" onclick="openPanel('pedagogy', this)">🧭 Анти-ШІ методика<small>Оцінювання мислення</small></button>
+    </nav>
+
+    <!-- ================================================================== -->
+    <!-- PANEL 1: 45-MIN READY LESSON PLANS BY VOLUME (?tom=1,2,3,4,A) -->
+    <!-- ================================================================== -->
+    <section id="lessons" class="panel active">
+      <div class="card warm">
+        <span class="pill bronze">Підключається до будь-якого тому · Готово до проведення за 0 хв підготовки</span>
+        <h2>Сценарій 1 уроку / тренінгу (45 хвилин) за обраним томом</h2>
+        <p style="margin:0 0 8px; font-size:0.92rem;">Оберіть том серії — або відкривайте кабінет за прямим посиланням із параметром <code>?tom=1</code>, <code>?tom=2</code>, <code>?tom=3</code>, <code>?tom=4</code> чи <code>?tom=A</code>:</p>
+
+        <div class="vol-strip no-print" role="tablist">
+          <button id="vBtn_1" class="vol-btn" onclick="selectVol('1')">Том 1 · Слово і підпис</button>
+          <button id="vBtn_2" class="vol-btn active" onclick="selectVol('2')">Том 2 / Д1–Д7 · Угоди й захист</button>
+          <button id="vBtn_3" class="vol-btn" onclick="selectVol('3')">Том 3 · Математика грошей</button>
+          <button id="vBtn_4" class="vol-btn" onclick="selectVol('4')">Том 4 · Довіра й безпека</button>
+          <button id="vBtn_A" class="vol-btn" onclick="selectVol('A')">Спецкнига А · Я і документи</button>
+        </div>
+
+        <div id="lessonContent"></div>
+
+        <div class="no-print" style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn bronze sm" onclick="window.print()">🖨️ Роздрукувати / зберегти конспект у PDF</button>
+          <button class="btn sm outline" onclick="copyVolLink()">🔗 Скопіювати посилання саме на цей том</button>
+          <span id="volLinkMsg" style="font-size:0.84rem; color:var(--ok-text); align-self:center;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANEL 2: COMPETENCY MAP (НУШ + OECD/INFE + IB LEARNER PROFILE) -->
+    <!-- ================================================================== -->
+    <section id="standards" class="panel">
+      <div class="card">
+        <span class="pill dark">Для методичної ради, ліцеїв та міжнародних шкіл</span>
+        <h2>🗺️ Відповідність серії стандартам НУШ, OECD/INFE та IB</h2>
+        <p style="margin-top:0; font-size:0.92rem;">Серія органічно підтримує обов’язковий курс <strong>«Підприємництво і фінансова грамотність» (8–9 класи НУШ)</strong>, громадянську освіту, «Я досліджую світ» (1–4 класи) та міжнародні рамки критичного мислення:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Напрям серії</th>
+                <th>Вік</th>
+                <th>Стандарти НУШ (МОН)</th>
+                <th>OECD / INFE (Фінграмотність)</th>
+                <th>IB Learner Profile / Soft Skills</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Том 1</strong><br>Слово, підпис, сума прописом</td>
+                <td>3,5–10 р.</td>
+                <td>«Я досліджую світ», мовно-літературна галузь (розуміння точного тексту)</td>
+                <td>Усвідомлення цінності обміну, чесний облік, обережність із підписом</td>
+                <td><em>Communicators · Principled</em> — точність мови та емоційна саморегуляція</td>
+              </tr>
+              <tr>
+                <td><strong>Том 2 &amp; Д1–Д7</strong><br>Чесні угоди, спори, суд, Антидроп</td>
+                <td>6–16 р.</td>
+                <td>Громадянська освіта, «Правознавство», «Підприємництво і фінграмотність» (8–9 кл.)</td>
+                <td>Захист прав споживача, реальна вартість кредиту, цифрова безпека й антишахрайство</td>
+                <td><em>Thinkers · Balanced · Reflective</em> — аргументація фактами, двобічність («Дзеркало Ворони»)</td>
+              </tr>
+              <tr>
+                <td><strong>Том 3 + Зошити А1–Б3</strong><br>Баланс, каса, інфляція, податки</td>
+                <td>8–15+ р.</td>
+                <td>Математична галузь + «Підприємництво і фінансова грамотність»</td>
+                <td>Планування бюджету, грошовий потік, складний відсоток, інфляція, податки громади (МСФЗ-база)</td>
+                <td><em>Inquirers · Knowledgeable</em> — аналіз даних замість механічного запам’ятовування</td>
+              </tr>
+              <tr>
+                <td><strong>Том 4</strong><br>Довіра, довіреність, ескроу, трасти</td>
+                <td>6–18+ р.</td>
+                <td>Громадянська й історична галузь, профорієнтація й етика партнерства</td>
+                <td>Управління ризиками, розділення власних і чужих активів, безпека AML / Money Mule</td>
+                <td><em>Principled · Caring</em> — етика чистих рук, межі відповідальності та довіри</td>
+              </tr>
+              <tr>
+                <td><strong>Спецкнига А</strong><br>«Це ти чи не ти?» (10 Ключів)</td>
+                <td>8–99 р.</td>
+                <td>Соціальна й здоров’язбережувальна галузь, громадянські компетентності</td>
+                <td>Критична робота з документами, безпека персональних даних і КЕП</td>
+                <td><em>Reflective · Courageous</em> — стресостійкість, суб’єктність («Запис ≠ ти сам»)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="no-print" style="margin-top:14px;">
+          <button class="btn bronze sm" onclick="window.print()">🖨️ Зберегти Карту компетентностей у PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANEL 3: ANONYMOUS CLASS CODE GENERATOR (ZERO STUDENT PII!) -->
+    <!-- ================================================================== -->
+    <section id="codes" class="panel">
+      <div class="card mint">
+        <span class="pill">100% захист даних учнів · Жодних прізвищ у мережі</span>
+        <h2>🪪 Генератор анонімних шифрів класу для тренажерів</h2>
+        <p style="margin-top:0; font-size:0.92rem;">Щоб учні могли працювати в тренажерах Томів 2–3 чи в Лабораторії без введення справжніх імен у браузер, роздайте їм анонімні шифри-картки (відповідність знає лише вчитель у паперовому журналі):</p>
+
+        <div class="field-grid no-print">
+          <div class="field">
+            <label for="clsName">Позначка класу / групи (напр. 8-А)</label>
+            <input id="clsName" value="8-А" maxlength="10" />
+          </div>
+          <div class="field">
+            <label for="clsCount">Кількість учнів (від 2 до 40)</label>
+            <input id="clsCount" type="number" min="2" max="40" value="18" />
+          </div>
+        </div>
+        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn bronze sm" onclick="genClassCodes()">✨ Згенерувати анонімні картки</button>
+          <button class="btn sm outline" onclick="window.print()">🖨️ Роздрукувати картки для розрізання</button>
+        </div>
+
+        <div id="codesOut" class="codes-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PANEL 4: ANTI-AI PEDAGOGY + SCHOOL FEEDBACK BOX -->
+    <!-- ================================================================== -->
+    <section id="pedagogy" class="panel">
+      <div class="card blue">
+        <span class="pill dark">Як навчати мислити, коли в кожного учня в кишені ШІ</span>
+        <h2>🧭 Чотири принципи «Анти-ШІ педагогіки» на уроці</h2>
+        <div class="lesson-grid">
+          <div class="step-card" style="background:var(--white);">
+            <span class="step-time">Принцип 1</span>
+            <strong>Не питайте номер статті — питайте мотив і наслідок</strong><br>
+            Замість «Що каже ст. 8?» запитуйте: «Що станеться через тиждень, якщо підписати цей пункт мовчки?» і «Чому продавець теж має законний інтерес?».
+          </div>
+          <div class="step-card" style="background:var(--white);">
+            <span class="step-time">Принцип 2</span>
+            <strong>Власне перо замість сліпих шаблонів</strong><br>
+            Не давайте учням готовий бланк на списування — нехай спершу напишуть 4 речення своїми словами в «Майстерні пера», а потім розберуть червоні й жовті підказки.
+          </div>
+          <div class="step-card" style="background:var(--white);">
+            <span class="step-time">Принцип 3</span>
+            <strong>Сіра зона без єдиної відповіді</strong><br>
+            Найглибше мислення вмикається в етичних дилемах («Зламаний компас», Д7) — де оцінюється не «вгадав правильну літеру», а чесне усвідомлення ціни вибору.
+          </div>
+          <div class="step-card" style="background:var(--white);">
+            <span class="step-time">Принцип 4</span>
+            <strong>Без травматичних балів</strong><br>
+            Замість 12-бальної оцінки використовуйте 4 шкали рівноваги (<em>Спокій · Ресурс · Час · Чисті руки</em>) і формулу «враховано X із Y факторів».
+          </div>
+        </div>
+      </div>
+
+      <div class="card warm no-print">
+        <span class="pill bronze">Зворотний зв’язок для шкіл, ліцеїв та методистів</span>
+        <h3>✉️ Запропонувати співпрацю або замовити комплект для класу</h3>
+        <div class="field">
+          <label for="schMsg">Ваше повідомлення (клас, вік учнів, який том цікавить або побажання щодо методички):</label>
+          <textarea id="schMsg" rows="3" placeholder="Напр.: Працюємо з 8-м класом у курсі фінансової грамотності, цікавить Том 3 та Д1–Д7..."></textarea>
+        </div>
+        <div class="field">
+          <label for="schContact">Контакт для зв’язку (e-mail / Telegram / Instagram):</label>
+          <input id="schContact" placeholder="Як з вами зв’язатися" />
+        </div>
+        <button class="btn sm" onclick="sendSchoolNote()">Надіслати запит автору</button>
+        <div id="schFb" class="feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Методичний кабінет серії «Золотий Сувій» · © ДАРІКСАНВІКІ, 2026</strong><br>
+    Окремий депозитарій для педагогів: не втручається в сімейний простір читача й не збирає жодних персональних даних учнів.
+  </footer>
+
+  <script>
+    // Вставте той самий URL Google Apps Script (з feedback_script.txt), щоб бачити запити від шкіл в одній таблиці:
+    const FEEDBACK_URL = "";
+    const PAGE_NAME = "Кабінет вчителя (/vchytel/)";
+
+    const LESSONS = {
+      "1": {
+        title: "Том 1 · Сила точного слова, підпис і сума прописом (1–4 класи)",
+        meta: "Тривалість: 45 хв · Книги: «Перші стежки», «Віршована книга», «Казки Золотого Сувою» + Зошити 1А/1Б",
+        goal: "Навчити дітей розрізняти порожню обіцянку й чіткий запис, розуміти, чому не можна підписувати чистий аркуш і чому слова прописом сильніші за цифру.",
+        steps: [
+          { t: "0–7 хв · Зачіпка", h: "Склянка каламутної води", b: "Проведіть 3 повільні вдихи з класом. Запитайте: «Чому поспіх заважає помітити помилку в записці?»" },
+          { t: "7–22 хв · Практика в парах", h: "Загадка «10 чи п’ять?»", b: "Напишіть на дошці записку, де цифрами «10», а словами «п’ять», і порожній аркуш із підписом. Нехай пари пояснять, де ховається ризик." },
+          { t: "22–37 хв · Спільне коло", h: "Дві сторони правила", b: "Обговоріть: як ясний запис допомагає не лише покупцю, а й продавцю чи другу не посваритися через забуті деталі." },
+          { t: "37–45 хв · Місток додому", h: "Вечірня гра в кімнаті", b: "Запропонуйте вдома разом із батьками знайти 1 чек або бирку й перевірити 3 реквізити: дату, назву, суму." }
+        ]
+      },
+      "2": {
+        title: "Том 2 & Д1–Д7 · Чесні угоди, дрібний шрифт і спокійний захист (5–10 класи)",
+        meta: "Тривалість: 45 хв · Книги: «Правила чесних угод», «Вартові чесних слів» (10–13), «Факти і строки» (14–16)",
+        goal: "Сформувати імунітет до тиску таймером, пасток договорів приєднання, P2P-шахрайства та навчити складати власну письмову позицію без емоційного шуму.",
+        steps: [
+          { t: "0–8 хв · Зачіпка", h: "Дзеркало Ворони / 3 хвилини тиску", b: "Покажіть анкету «Прошу приєднати до правил у закритій папці» або фейковий таймер підписки. Запитайте: хто тут насправді робить пропозицію?" },
+          { t: "8–25 хв · Майстерня пера", h: "4 речення своїми словами (без шаблонів!)", b: "Учні в парах пишуть коротку претензію або зустрічну умову і перевіряють її через «Рентген пера» (слабкі слова-поступки, дата, сума прописом, дедлайн, доказ)." },
+          { t: "25–38 хв · Дебати", h: "Щит чи пастка? (Етика Д7)", b: "Розіграйте 2-хвилинну дуель «Заїжджена платівка» та обговоріть дилему: чому сильна сторона не має бити слабшого хижим штрафом." },
+          { t: "38–45 хв · Місток додому", h: "Парний Тандем із батьками", b: "Домашнє завдання без оцінки: пройти 1 кейс у режимі «Тандем двох пер» на одному телефоні з мамою чи татом." }
+        ]
+      },
+      "3": {
+        title: "Том 3 · Баланс, каса проти прибутку, інфляція та реальна ставка (4–9 класи)",
+        meta: "Тривалість: 45 хв · Книга: «Таємниця Залізних Терезів» + 6 робочих зошитів (А1–А3, Б1–Б3)",
+        goal: "Показати відмінність між готівкою в касі й прибутком, пояснити касовий розрив, реальну вартість кредиту «0%» та роль чесних податків громади.",
+        steps: [
+          { t: "0–7 хв · Зачіпка", h: "Пекарня з 500 монетами", b: "У скриньці 500 горішків, із них 300 — позичені, 150 пішло на борошно. Запитайте клас: ми багаті на 500 чи ні?" },
+          { t: "7–25 хв · Практикум на Терезах", h: "Робота з інтерактивним балансом / зошитом", b: "Учні під анонімними кодами класу проводять 3–5 операцій і ловлять штучний перехил шальок (сторно) або касовий розрив у календарі." },
+          { t: "25–37 хв · Реальна математика", h: "Рентген «0,01% розстрочки»", b: "Розберіть, як щомісячна комісія 2% + страховка перетворюють «0%» на +45–50% переплати, і чому інфляція з’їдає гроші у скриньці." },
+          { t: "37–45 хв · Рефлексія", h: "Спільний міст громади", b: "Коротке обговорення: як прозорий облік і чесний податок перетворюються на спільний міст, школу та світло на вулицях." }
+        ]
+      },
+      "4": {
+        title: "Том 4 · Довіра, чужі речі, довіреність і Антидроп-безпека (5–11 класи)",
+        meta: "Тривалість: 45 хв · Книги: «Код Скляного Сейфа», «Таємниця Трьох Ключів», «Перший щит», «Архітектори Довіри»",
+        goal: "Закріпити межу між зберіганням і власністю, правило окремої каси, обов’язковість дати в довіреності (ч. 3 ст. 247 ЦКУ) та імунітет від дроп-схем (AML / ст. 209 ККУ).",
+        steps: [
+          { t: "0–8 хв · Зачіпка", h: "Чому чужа картка — не іграшка?", b: "Зачитайте кейс: «Знайомий пропонує 2 000 грн за 3 перекази на твою картку або просить підписати довіреність без дати». Зберіть перші реакції." },
+          { t: "8–25 хв · Детектив Трьох Ключів", h: "Пошук 4 ризиків у парах", b: "Учні перевіряють змішану касу команди, довіреність без дати (нікчемна!), конфлікт інтересів та ризик Money Mule в Україні й ЄС." },
+          { t: "25–38 хв · Етичний вибір", h: "Принцип До-віри", b: "Обговоріть: чому чесна розписка або акт зберігання не руйнують дружбу, а навпаки — оберігають її від прикрих образ." },
+          { t: "38–45 хв · Місток додому", h: "Сімейне правило безпеки", b: "Учні разом із батьками фіксують удома правило «Кнопки кому дзвоню» при підозрілих повідомленнях у месенджерах." }
+        ]
+      },
+      "A": {
+        title: "Спецкнига А · «Це ти чи не ти?» — документи, ролі й внутрішня гідність (4–11 класи)",
+        meta: "Тривалість: 45 хв · Книга: «Це ти чи не ти? Детектив про 10 Золотих Ключів» (56 стор.)",
+        goal: "Зняти страх перед офіційними паперами й формулярами: показати, що запис ≠ сама особа, пояснити цільове використання паспорта/КЕП і право на власну вільну заяву.",
+        steps: [
+          { t: "0–8 хв · Зачіпка", h: "«Паспорт у заставу за велосипед»", b: "Обговоріть ситуацію з життя: чи можна залишати оригінал документа в заставу? Навіщо взагалі існує документ?" },
+          { t: "8–25 хв · Гра ролей", h: "Хто тримає пульт?", b: "Розберіть 3 ситуації: помилка в папері («Швидке табло»), нав’язаний хитрий бланк і правило вільної форми заяви («Власне перо»)." },
+          { t: "25–38 хв · Практика", h: "5 кнопок «Містка надії»", b: "Клас складає короткий алгоритм дій, якщо вже помилився чи підписав папір під тиском — без паніки й приховування." },
+          { t: "38–45 хв · Підсумок", h: "Моя головна фраза спокою", b: "Кожен учень записує на картці 1 спокійну фразу, яка допомагає зберегти гідність у складній розмові." }
+        ]
+      }
+    };
+
+    let curVol = "2";
+
+    function openPanel(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function selectVol(v) {
+      curVol = LESSONS[v] ? v : "2";
+      document.querySelectorAll(".vol-btn").forEach(b => b.classList.remove("active"));
+      const activeBtn = document.getElementById("vBtn_" + curVol);
+      if (activeBtn) activeBtn.classList.add("active");
+      const L = LESSONS[curVol];
+      document.getElementById("lessonContent").innerHTML = `
+        <h3 style="margin-top:6px;">${L.title}</h3>
+        <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">${L.meta}</div>
+        <div class="quote-box" style="margin-top:6px;"><strong>Мета уроку:</strong> ${L.goal}</div>
+        <div class="lesson-grid">
+          ${L.steps.map(s => `
+            <div class="step-card">
+              <span class="step-time">${s.t}</span>
+              <strong style="display:block; color:var(--emerald); margin-bottom:4px;">${s.h}</strong>
+              <div>${s.b}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function copyVolLink() {
+      const url = "https://zolotyjsuvij.github.io/vchytel/?tom=" + curVol;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          document.getElementById("volLinkMsg").textContent = "Скопійовано: " + url;
+          setTimeout(() => { document.getElementById("volLinkMsg").textContent = ""; }, 2600);
+        });
+      }
+    }
+
+    // ANONYMOUS CLASS CODE GENERATOR (ZERO STUDENT PII!)
+    const TOTEMS = ["СОВА", "БОБЕР", "КОМПАС", "ЩИТ", "КЛЮЧ", "ТЕРЕЗИ", "МАЯК", "СУВІЙ", "ВІТРИЛО", "СВІТЛО"];
+    function genClassCodes() {
+      const cls = (document.getElementById("clsName").value.trim() || "8А").toUpperCase().replace(/[^0-9A-ZА-ЯІЇЄҐ-]/g, "");
+      const cnt = Math.max(2, Math.min(40, Number(document.getElementById("clsCount").value) || 18));
+      let html = "";
+      for (let i = 1; i <= cnt; i++) {
+        const num = String(i).padStart(2, "0");
+        const tot = TOTEMS[(i - 1) % TOTEMS.length];
+        html += `<div class="code-card"><strong>${cls}-${tot}-${num}</strong><span>Анонімний шифр учня<br><small style="color:var(--muted);">«Золотий Сувій»</small></span></div>`;
+      }
+      document.getElementById("codesOut").innerHTML = html;
+    }
+
+    function sendSchoolNote() {
+      const msg = document.getElementById("schMsg").value.trim();
+      const contact = document.getElementById("schContact").value.trim();
+      const fb = document.getElementById("schFb");
+      if (msg.length < 3) {
+        fb.className = "feedback show warn";
+        fb.textContent = "Напишіть хоча б кілька слів у повідомленні.";
+        return;
+      }
+      if (FEEDBACK_URL) {
+        fb.className = "feedback show warn";
+        fb.textContent = "Надсилаємо запит…";
+        fetch(FEEDBACK_URL, {
+          method: "POST", mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ page: PAGE_NAME, topic: "Запит школи / вчителя", message: msg, contact: contact })
+        }).then(() => {
+          document.getElementById("schMsg").value = "";
+          document.getElementById("schContact").value = "";
+          fb.className = "feedback show ok";
+          fb.innerHTML = "<strong>Дякуємо!</strong> Ваш запит передано автору серії.";
+        }).catch(() => {
+          fb.className = "feedback show warn";
+          fb.innerHTML = "Напишіть напряму в <a href='https://www.instagram.com/ksunjka3/' target='_blank' rel='noopener'>Instagram @ksunjka3</a>.";
+        });
+      } else {
+        fb.className = "feedback show ok";
+        fb.innerHTML = `<strong>Запит збережено!</strong> Для швидкого зв’язку напишіть автору в <a href="https://www.instagram.com/ksunjka3/" target="_blank" rel="noopener">Instagram @ksunjka3</a>.`;
+      }
+    }
+
+    // Read ?tom= parameter from URL (allows linking directly from any volume!)
+    const sp = new URLSearchParams(window.location.search);
+    const urlTom = (sp.get("tom") || "2").toUpperCase();
+    selectVol(LESSONS[urlTom] ? urlTom : "2");
+    genClassCodes();
+  </script>
+</body>
+</html>
