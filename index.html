@@ -348,6 +348,7 @@
 
         <div class="no-print" style="display:flex; flex-wrap:wrap; gap:9px; margin-top:6px;">
           <button class="btn bronze" onclick="generateCase()">✨ Згенерувати новий кейс (4 Двері)</button>
+          <button class="btn sm" onclick="loadLiveCaseFromKroky()">⚖️ Жива справа з /kroky/ (14+)</button>
           <button class="btn sm outline" onclick="copyCaseForClass()">📋 Скопіювати умову для класу (без підказок)</button>
           <button class="btn sm outline" onclick="window.print()">🖨️ Друк / PDF для уроку</button>
           <a class="btn sm" href="robocyj_arkush_uroku_2027.pdf" download style="text-decoration:none;">📄 Паперовий аркуш учня А4 (PDF)</a>
@@ -567,6 +568,7 @@
 
   <button type="button" id="toTopBtn" class="to-top-btn no-print" onclick="scrollToTopSmooth()" aria-label="Повернутися вгору" title="Повернутися вгору">↑</button>
 
+  <script src="https://zolotyjsuvij.github.io/kroky/cases_db.js"></script>
   <script>
     // Вставте URL вашого Google Apps Script (з feedback_script.txt), щоб бачити запити у Google Таблиці:
     const FEEDBACK_URL = "";
@@ -883,6 +885,67 @@ ${twist.text.replace(/<[^>]+>/g, "")}
 3) ${pool.antiAi[2]}`;
     }
 
+
+    let liveCaseIdx = 0;
+    function loadLiveCaseFromKroky() {
+      const stage = document.getElementById("generatedStage");
+      if (typeof KROKY_CASES === "undefined" || !Array.isArray(KROKY_CASES) || !KROKY_CASES.length) {
+        stage.innerHTML = `
+          <div class="case-meta-row"><span>⚖️ Живі справи · Тиха Вежа (/kroky/)</span></div>
+          <p style="margin:0 0 10px;">Режим «Жива справа» підтягує актуальні кейси напряму з <code>/kroky/cases_db.js</code> на сайті <strong>zolotyjsuvij.github.io</strong>. Відкрийте модуль напряму:</p>
+          <a class="btn sm bronze" href="https://zolotyjsuvij.github.io/kroky/" target="_blank" rel="noopener">🏛️ Відкрити «Майстерню дрібних кроків» (/kroky/) →</a>
+        `;
+        return;
+      }
+      const c = KROKY_CASES[liveCaseIdx % KROKY_CASES.length];
+      liveCaseIdx++;
+      stage.innerHTML = `
+        <div class="case-meta-row">
+          <span>⚖️ ЖИВА СПРАВА З /KROKY/ · ${c.topicLabel} · Ключі: ${(c.keys || []).join(", ")}</span>
+          <span>🔎 14+ і дорослі · Актуально на: ${c.asOf}</span>
+        </div>
+        <h3 style="margin:0 0 8px;">${c.title}</h3>
+        <div class="quote-box" style="margin:6px 0 10px;">
+          <strong>5 фактів реальної фабули (без імен):</strong>
+          <ol style="margin:5px 0 0; padding-left:20px;">
+            ${c.facts5.map(f => `<li style="margin-bottom:3px;">${f}</li>`).join("")}
+          </ol>
+        </div>
+        <div class="twist-banner">⚠️ <strong>Тиха поразка (фатальний крок):</strong> ${c.silentLoss}<br><strong>Точка неповернення:</strong> ${c.pointOfNoReturn}</div>
+        <div class="doors-grid">
+          <div class="door-card">
+            <div><span class="door-tag">🛡️ Вікно порятунку</span><strong style="display:block; color:var(--emerald); margin-bottom:4px;">Мікрокрок, який рятував</strong><div>${c.saveWindow}</div></div>
+          </div>
+          <div class="door-card d-ethics">
+            <div><span class="door-tag">🗣️ Готова фраза вголос</span><strong style="display:block; color:var(--emerald); margin-bottom:4px;">У заяву, відзив чи акт</strong><div>${c.spokenPhrase}</div></div>
+          </div>
+        </div>
+        <div class="quote-box" style="margin-top:10px;">
+          <strong>🤖 3 Анти-ШІ запитання («Звірка з ШІ»):</strong>
+          <ol style="margin:6px 0 0; padding-left:20px;">
+            ${c.antiAi.map(q => `<li style="margin-bottom:4px;">${q}</li>`).join("")}
+          </ol>
+        </div>
+        <details class="teacher-key">
+          <summary>🔒 Нормативна опора (приховано від проєктора · жива справа = компас, ч. 4 ст. 263 ЦПК)</summary>
+          <p style="margin:8px 0 8px;">${c.legalBasis}</p>
+          <a class="btn sm" href="https://zolotyjsuvij.github.io/kroky/" target="_blank" rel="noopener">🏛️ Відкрити повний розбір із «Точкою неповернення» в /kroky/ →</a>
+        </details>
+      `;
+      lastGeneratedPlainText =
+`ЖИВА СПРАВА (14+) · ${c.topicLabel}
+${c.title}
+
+5 ФАКТІВ:
+${c.facts5.map((f, i) => (i + 1) + ") " + f).join("\n")}
+
+ЗАВДАННЯ ДЛЯ КЛАСУ:
+Знайдіть фатальний крок і вікно порятунку:
+1) ${c.antiAi[0]}
+2) ${c.antiAi[1]}
+3) ${c.antiAi[2]}`;
+    }
+
     function copyCaseForClass() {
       if (!lastGeneratedPlainText) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1015,6 +1078,7 @@ ${twist.text.replace(/<[^>]+>/g, "")}
         </details>
         <div class="no-print" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <a class="btn sm outline" href="dovidnyk.html#t${curVol}-u${L.n}" style="text-decoration:none;">📖 Відкрити пояснення для 3 вікових категорій і базу НПА до Уроку ${L.n} →</a>
+          ${curVol === "2" && (L.n === 4 || L.n === 5) ? '<a class="btn sm" href="https://zolotyjsuvij.github.io/kroky/" target="_blank" rel="noopener" style="text-decoration:none;">🏛️ Практикум ведучого (14+): Опис папки, «Сито» й Відзив →</a>' : ''}
         </div>
       `;
     }
